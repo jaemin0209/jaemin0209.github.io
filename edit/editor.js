@@ -41,7 +41,8 @@ const scalarSections = [
     fields: [
       ["futureTitle", "Future direction 제목", true], ["futureCopy", "Future direction 설명", true],
       ["visionTicker", "메인 전광판 문구", true], ["visionStudyLabel", "예방 연구 라벨"],
-      ["visionCopy", "메인 연구 비전 소개", true], ["visionHref", "근거 임상시험 링크"],
+      ["visionContext", "임상시험 소개", true], ["visionGoal", "굵게 표시할 연구 목표", true],
+      ["visionHref", "근거 임상시험 링크"],
       ["methodsCopy", "Methods 설명", true], ["contactTitle", "Contact 문구", true],
     ],
   },
