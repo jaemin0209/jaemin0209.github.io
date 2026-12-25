@@ -49,6 +49,59 @@ function element(tag, className, text) {
   return node;
 }
 
+export function rankedTopics(counts) {
+  return [...topics].sort((a, b) => (counts.get(b.id) || 0) - (counts.get(a.id) || 0));
+}
+
+const popPixels = [
+  [44, 12, -4, -11], [66, 20, 7, -9], [84, 40, 12, -3], [79, 65, 11, 7],
+  [59, 82, 4, 10], [30, 78, -8, 10], [16, 55, -12, 3], [20, 30, -10, -8],
+];
+
+function popBubble(figure, onFinish) {
+  const shell = figure.querySelector(".pub-bubble-shell");
+  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      typeof shell.animate !== "function") {
+    onFinish();
+    return null;
+  }
+
+  const burst = element("span", "pub-pop-burst");
+  burst.setAttribute("aria-hidden", "true");
+  const sparks = popPixels.map(([x, y]) => {
+    const pixel = element("span", "pub-pop-pixel");
+    pixel.style.left = `${x}%`;
+    pixel.style.top = `${y}%`;
+    burst.append(pixel);
+    return pixel;
+  });
+  figure.append(burst);
+
+  const shellPop = shell.animate([
+    { transform: "scale(1)", opacity: 1 },
+    { transform: "scale(1.12, .92)", opacity: 1, offset: .19 },
+    { transform: "scale(1.16)", opacity: 0, offset: .32 },
+    { transform: "scale(.86)", opacity: .18, offset: .65 },
+    { transform: "scale(1)", opacity: 1 },
+  ], { duration: 225, easing: "ease-out" });
+  const animations = sparks.map((pixel, index) => {
+    const [, , x, y] = popPixels[index];
+    return pixel.animate([
+      { transform: "translate(0, 0)", opacity: 0 },
+      { transform: `translate(${Math.round(x / 3)}px, ${Math.round(y / 3)}px)`, opacity: 1, offset: .22 },
+      { transform: `translate(${x}px, ${y}px)`, opacity: 0 },
+    ], { delay: 38 + (index % 3) * 9, duration: 205, easing: "steps(5, end)" });
+  });
+
+  shellPop.finished.then(onFinish, () => {});
+  Promise.allSettled(animations.map((animation) => animation.finished)).then(() => burst.remove());
+  return () => {
+    shellPop.cancel();
+    for (const animation of animations) animation.cancel();
+    burst.remove();
+  };
+}
+
 export function renderPublicationTopics(container, publications, articles) {
   const groups = new Map([...topics.map(({ id }) => [id, []]), ["other", []]]);
   publications.forEach((publication, index) => groups.get(publicationTopic(publication)).push(articles[index]));
@@ -59,6 +112,8 @@ export function renderPublicationTopics(container, publications, articles) {
   controls.setAttribute("aria-label", "Publication topics");
   const panels = element("div", "pub-topic-panels");
   const entries = [];
+  let pending = null;
+  let cancelPop = null;
 
   function activate(next) {
     for (const entry of entries) {
@@ -68,7 +123,9 @@ export function renderPublicationTopics(container, publications, articles) {
     }
   }
 
-  for (const { id, label } of topics) {
+  const counts = new Map([...groups].map(([id, records]) => [id, records.length]));
+  // Keep declared topic order for ties, and use the ranked position for the layout.
+  for (const { id, label } of rankedTopics(counts)) {
     const records = groups.get(id);
     const button = element("button", `pub-topic pub-topic--${id}`);
     button.type = "button";
@@ -78,7 +135,9 @@ export function renderPublicationTopics(container, publications, articles) {
     // Counts determine bubble size; cap the scale so even crowded topics fit mobile.
     button.style.setProperty("--pub-tier", String(Math.min(records.length, 7)));
     const figure = element("span", "pub-topic-figure");
-    figure.append(bubbleArt());
+    const shell = element("span", "pub-bubble-shell");
+    shell.append(bubbleArt());
+    figure.append(shell);
     button.append(
       figure,
       element("span", "pub-topic-name", label),
@@ -95,7 +154,20 @@ export function renderPublicationTopics(container, publications, articles) {
     const entry = { button, panel };
     entries.push(entry);
     button.addEventListener("click", () => {
-      activate(button.getAttribute("aria-expanded") === "true" ? null : entry);
+      const closing = pending === entry || button.getAttribute("aria-expanded") === "true";
+      cancelPop?.();
+      cancelPop = null;
+      pending = null;
+      if (closing) {
+        activate(null);
+        return;
+      }
+      pending = entry;
+      cancelPop = popBubble(figure, () => {
+        if (pending !== entry) return;
+        pending = null;
+        activate(entry);
+      });
     });
     controls.append(button);
     panels.append(panel);
