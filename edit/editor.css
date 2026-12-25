@@ -86,6 +86,7 @@
 
 .token-row input,
 .editor-field input,
+.editor-field select,
 .editor-field textarea {
   background: var(--white);
   border: 1px solid var(--line);
@@ -98,6 +99,7 @@
 
 .token-row input:focus,
 .editor-field input:focus,
+.editor-field select:focus,
 .editor-field textarea:focus {
   border-color: var(--irish-green);
   box-shadow: 0 0 0 3px rgba(22, 155, 98, 0.12);

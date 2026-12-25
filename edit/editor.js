@@ -67,7 +67,7 @@ const arraySections = [
     key: "publications",
     title: "논문",
     itemName: "논문",
-    fields: [["year", "연도"], ["note", "표시 메모"], ["title", "제목", true], ["authors", "저자", true], ["venue", "학술지·권·페이지"], ["href", "링크"]],
+    fields: [["year", "연도"], ["topic", "논문 주제"], ["note", "표시 메모"], ["title", "제목", true], ["authors", "저자", true], ["venue", "학술지·권·페이지"], ["href", "링크"]],
     blank: { year: String(new Date().getFullYear()), title: "New publication", authors: "", venue: "", note: "", href: "https://scholar.google.com/" },
     prepend: true,
   },
@@ -139,7 +139,22 @@ function field(path, label, value, multiline = false) {
   const labelElement = document.createElement("label");
   labelElement.htmlFor = id;
   labelElement.textContent = label;
-  const input = document.createElement(multiline ? "textarea" : "input");
+  const isTopic = /^publications\.\d+\.topic$/.test(path);
+  const input = document.createElement(isTopic ? "select" : multiline ? "textarea" : "input");
+  if (isTopic) {
+    for (const [key, text] of [
+      ["", "자동 분류"],
+      ["alzheimers", "Alzheimer’s disease"],
+      ["stroke", "Stroke"],
+      ["imaging", "Imaging"],
+      ["other", "More publications"],
+    ]) {
+      const option = document.createElement("option");
+      option.value = key;
+      option.textContent = text;
+      input.append(option);
+    }
+  }
   input.id = id;
   input.value = value || "";
   input.dataset.path = path;
