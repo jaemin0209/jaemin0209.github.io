@@ -7,10 +7,11 @@
 .pub-topic-controls {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
   gap: clamp(.35rem, 2vw, 1.25rem);
-  max-width: 43rem;
+  max-width: 37rem;
   margin: 0 auto;
-  padding: .4rem 0;
+  padding: .4rem 0 0;
 }
 
 .pub-topic {
@@ -27,6 +28,7 @@
   line-height: 1.35;
   text-align: center;
   cursor: pointer;
+  margin-block-start: var(--pub-offset, 0rem);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -53,7 +55,23 @@
   aspect-ratio: 1;
 }
 
-.pub-bubble-art { display: block; inline-size: 100%; block-size: 100%; }
+.pub-bubble-art {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  animation: pub-bubble-float var(--pub-float-period, 7s) ease-in-out var(--pub-float-delay, 0s) infinite;
+}
+
+@keyframes pub-bubble-float {
+  0%, 100% { transform: translate(0, 0); }
+  27% { transform: translate(var(--pub-float-x, 2px), -4px); }
+  52% { transform: translate(0, var(--pub-float-y, -8px)); }
+  77% { transform: translate(var(--pub-float-back, -2px), -4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pub-bubble-art { animation: none; }
+}
 .pub-bubble-shadow { fill: var(--pub-rim); opacity: .26; }
 .pub-bubble-rim { fill: var(--pub-rim); }
 .pub-bubble-glass { fill: var(--pub-glass); }
@@ -64,6 +82,9 @@
 .pub-bubble-glint { fill: #fffdf0; }
 
 .pub-topic--alzheimers {
+  --pub-offset: 4.4rem;
+  --pub-float-period: 7.6s;
+  --pub-float-delay: -2.3s;
   --pub-rim: #66938a;
   --pub-glass: #c9e9e4;
   --pub-depth: #83bdb5;
@@ -73,6 +94,11 @@
 }
 
 .pub-topic--stroke {
+  --pub-float-period: 8.4s;
+  --pub-float-delay: -4.5s;
+  --pub-float-x: -3px;
+  --pub-float-back: 2px;
+  --pub-float-y: -9px;
   --pub-rim: #727fae;
   --pub-glass: #dce4fb;
   --pub-depth: #a0b0df;
@@ -82,6 +108,10 @@
 }
 
 .pub-topic--imaging {
+  --pub-offset: 3.1rem;
+  --pub-float-period: 6.4s;
+  --pub-float-delay: -1.1s;
+  --pub-float-y: -7px;
   --pub-rim: #ab858c;
   --pub-glass: #f4dfd7;
   --pub-depth: #dba9ab;
@@ -90,7 +120,14 @@
   --pub-sheen: #c7abd8;
 }
 
-.pub-topic-name { align-self: start; font-weight: 750; overflow-wrap: anywhere; }
+.pub-topic-name {
+  align-self: start;
+  font-family: "Press Start 2P", ui-monospace, monospace;
+  font-size: clamp(.56rem, 1.55vw, .7rem);
+  line-height: 1.85;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
 .pub-topic-count {
   color: var(--muted, #526477);
   font: .83rem/1.35 ui-monospace, monospace;
@@ -104,11 +141,19 @@
 
 @media (max-width: 540px) {
   .pub-topic { grid-template-rows: 6.15rem 2.35rem auto; font-size: .92rem; }
-  .pub-topic-name { align-self: center; }
+  .pub-topic--alzheimers { --pub-offset: 3.25rem; }
+  .pub-topic--imaging { --pub-offset: 2.35rem; }
+  .pub-topic-name {
+    align-self: center;
+    font-size: clamp(.45rem, 2.18vw, .59rem);
+  }
   .pub-topic-figure {
     inline-size: min(100%, clamp(3.25rem, calc(2.35rem + var(--pub-tier) * .9rem), 6rem));
   }
-  .pub-topic-count { font-size: .75rem; }
+  .pub-topic-count {
+    font-size: clamp(.55rem, 2.55vw, .75rem);
+    white-space: nowrap;
+  }
 }
 
 @media print {
