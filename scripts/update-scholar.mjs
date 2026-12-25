@@ -99,7 +99,11 @@ export function updatePublications(content, scholarPayload) {
 
   merged.sort((left, right) => {
     const yearDifference = Number(right.publication.year || 0) - Number(left.publication.year || 0);
-    return yearDifference || left.sourceOrder - right.sourceOrder;
+    // Scholar often orders items within the same year differently from their publication dates.
+    const dateDifference = (right.publication.publicationDate || "").localeCompare(
+      left.publication.publicationDate || "",
+    );
+    return yearDifference || dateDifference || left.sourceOrder - right.sourceOrder;
   });
 
   return {
